@@ -53,7 +53,7 @@ const SLOTS = ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "2
 const S = {
   lang: "ar", screen: "welcome", service: "", car: "vip",
   from: "", to: "", day: 0, time: "", name: "", phone: "", pax: 2, bags: 2, flight: "", notes: "",
-  errors: {}, booking: null, lookup: "", mode: "id", results: null, found: null,
+  errors: {}, focus: null, booking: null, lookup: "", mode: "id", results: null, found: null,
 };
 
 const L = (a, b) => (S.lang === "ar" ? a : b);
@@ -188,16 +188,17 @@ function route() {
       <div class="card" style="padding:16px">
         <div style="display:flex;gap:12px;align-items:flex-start">
           <div class="tile" style="width:32px;height:32px;border-radius:50%;background:var(--gold-pale);color:var(--gold-deep)">${svg("pin")}</div>
-          <div class="grow"><div class="meta">${L("من", "Pick-up")}</div><input id="from" class="bare" placeholder="${L("مكان الانطلاق", "Pick-up point")}" value="${esc(S.from)}" oninput="S.from=this.value"></div>
+          <div class="grow"><div class="meta">${L("من", "Pick-up")}</div><input id="from" class="bare" placeholder="${L("مكان الانطلاق", "Pick-up point")}" value="${esc(S.from)}" onfocus="S.focus='from'" oninput="S.from=this.value"></div>
         </div>
         <div style="border-top:1px dashed var(--line);margin:14px 0 14px 44px"></div>
         <div style="display:flex;gap:12px;align-items:flex-start">
           <div class="tile" style="width:32px;height:32px;border-radius:50%;background:rgba(6,38,95,.07);color:var(--navy)">${svg("pin")}</div>
-          <div class="grow"><div class="meta">${L("إلى", "Drop-off")}</div><input id="to" class="bare" placeholder="${L("اكتب العنوان أو اختار من الأماكن", "Enter an address or pick a place")}" value="${esc(S.to)}" oninput="S.to=this.value"></div>
+          <div class="grow"><div class="meta">${L("إلى", "Drop-off")}</div><input id="to" class="bare" placeholder="${L("اكتب العنوان أو اختار من الأماكن", "Enter an address or pick a place")}" value="${esc(S.to)}" onfocus="S.focus='to'" oninput="S.to=this.value"></div>
         </div>
       </div>
       <div class="grp">${L("أماكن شائعة", "Popular places")}</div>
-      <div>${PLACES.map((p) => `<span class="chip ${S.to === L(p.ar, p.en) ? "on" : ""}" onclick="pickPlace('${esc(L(p.ar, p.en))}')">${L(p.ar, p.en)}</span>`).join("")}</div>
+      <div>${PLACES.map((p) => { const v = L(p.ar, p.en); return `<span class="chip ${S.from === v || S.to === v ? "on" : ""}" onclick="pickPlace('${esc(v)}')">${v}</span>`; }).join("")}</div>
+      <div class="placehint">${L("بيملا الخانة اللي بتكتب فيها", "Fills the field you are typing in")}</div>
     </div>
     <div class="footer">
       <button class="btn gold" ${S.from && S.to ? "" : "disabled"} onclick="go('when')">${L("التالي", "Continue")} ${svg("fwd")}</button>
@@ -444,7 +445,16 @@ function esc(s) { return String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&am
 function setLang(l) { S.lang = l; document.documentElement.lang = l; document.body.dir = l === "ar" ? "rtl" : "ltr"; render(); }
 function toggleLang() { setLang(S.lang === "ar" ? "en" : "ar"); }
 function pick(k, v) { S[k] = v; render(); }
-function pickPlace(p) { S.to = p; render(); }
+function pickPlace(p) {
+  let target = S.focus;
+  if (target !== "from" && target !== "to") target = !S.from ? "from" : (!S.to ? "to" : "to");
+  S[target] = p;
+  const other = target === "from" ? "to" : "from";
+  S.focus = S[other] ? target : other;
+  render();
+  const el = document.getElementById(S.focus);
+  if (el) { el.focus(); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); }
+}
 function step(k, d) { S[k] = Math.max(1, Math.min(60, S[k] + d)); render(); }
 function go(where) {
   if (where === "back") {
