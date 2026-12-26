@@ -160,10 +160,10 @@ label.lb{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:
 .calcell.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .picked{display:flex;align-items:center;gap:6px;justify-content:center;margin:12px 0 2px;color:var(--navy);font-size:12.5px}
 .picked svg{width:14px;height:14px;color:var(--gold-deep)}
-.timepick{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 10px}
+.timepick{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 10px;direction:ltr}
 .timepick.err{border-color:#e6a9ad;background:#fdf3f3}
 .tsel{font-size:20px;font-weight:800;color:var(--navy);border:0;background:#f2f6fc;border-radius:11px;padding:10px 8px;text-align:center;min-width:64px;-webkit-appearance:none;appearance:none}
 .tsep{font-size:20px;font-weight:800;color:var(--navy)}
-.ampm{display:flex;gap:5px;margin-inline-start:auto}
+.ampm{display:flex;gap:5px;margin-inline-start:auto;direction:rtl}
 .ampm button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 13px;font-size:13px;font-weight:800;color:var(--navy);touch-action:manipulation}
 .ampm button.on{background:var(--gold);border-color:var(--gold);color:#3b2a05}
