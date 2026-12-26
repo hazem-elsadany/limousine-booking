@@ -1,9 +1,9 @@
 /* El Saadany booking app — single-file static app */
-const WA = "20112640466";
+const WA = "201126040466";
 const LINKS = {
   facebook: "https://www.facebook.com/Elsadny.limousines/",
   instagram: "https://www.instagram.com/limousine.egypt",
-  whatsapp: "https://wa.me/20112640466",
+  whatsapp: "https://wa.me/201126040466",
 };
 const IC = {
   back: '<path d="M15 5l-7 7 7 7"/>',
