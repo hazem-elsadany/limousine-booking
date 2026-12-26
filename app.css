@@ -37,7 +37,7 @@ body[dir=ltr]{font-family:Inter,system-ui,sans-serif}
 .footer .note{text-align:center;font-size:11px;color:var(--muted);margin:0 0 10px;line-height:1.5}
 h1{font-size:24px;font-weight:900;line-height:1.25;margin:12px 0 6px}
 p.lead{font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.7}
-.row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:14px;margin-bottom:12px;cursor:pointer;box-shadow:0 10px 24px -22px rgba(6,38,95,.55)}
+.row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:12px 14px;margin-bottom:10px;cursor:pointer;box-shadow:0 10px 24px -22px rgba(6,38,95,.55)}
 .row.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(218,169,67,.25);background:rgba(251,243,224,.6)}
 .tile{width:50px;height:50px;border-radius:15px;background:rgba(6,38,95,.055);color:var(--navy);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .row.sel .tile{background:var(--gold-pale);color:var(--gold-deep)}
@@ -48,9 +48,9 @@ p.lead{font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.7}
 .radio{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:transparent}
 .row.sel .radio{background:var(--gold);border-color:var(--gold);color:var(--navy-950)}
 .radio svg{width:13px;height:13px}
-.carart{width:82px;height:46px;border-radius:10px;background:#f2f5fa;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.carart{width:78px;height:58px;border-radius:10px;overflow:hidden;background:#f2f5fa;flex:0 0 auto;border:1px solid var(--line)}
 .row.sel .carart{background:#fff}
-.carart img{height:34px}
+.carart img{width:100%;height:100%;object-fit:cover;display:block}
 .field{position:relative;z-index:1;display:flex;align-items:center;gap:10px;height:54px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:#fff}
 .field input{position:relative;z-index:2;flex:1;border:0;outline:0;font:inherit;font-size:15px;color:var(--ink);background:transparent;min-width:0}
 .field input::placeholder{color:#9aa5b4}

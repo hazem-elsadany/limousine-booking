@@ -170,7 +170,7 @@ function car() {
     <div class="body">
       <p class="lead" style="margin-bottom:14px">${L("7 فئات — اختار حسب عدد الركاب والشنط", "7 classes — pick by seats and bags")}</p>
       ${CARS.map((c) => `<div class="row ${S.car === c.id ? "sel" : ""}" onclick="pick('car','${c.id}')">
-        <div class="carart"><img src="img/cars/${c.id}.svg" alt="${L(c.ar, c.en)}"></div>
+        <div class="carart"><img src="assets/cars/${c.id}.jpg" alt="${L(c.ar, c.en)}" loading="lazy"></div>
         <div class="grow"><div class="name">${L(c.ar, c.en)}</div><div class="meta">${L(c.mAr, c.mEn)}</div></div>
         <div class="radio">${svg("check")}</div>
       </div>`).join("")}
