@@ -62,11 +62,24 @@ const waIcon = (c) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="cur
 const fbIcon = (c) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" class="${c || ""}"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h3l1-3h-4v-2c0-.6.4-1 1-1z"/></svg>`;
 const igIcon = (c) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" class="${c || ""}"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.1" fill="currentColor" stroke="none"/></svg>`;
 
-const DAYS = [
-  { d: 26, wAr: "سبت", wEn: "Sat" }, { d: 27, wAr: "حد", wEn: "Sun" }, { d: 28, wAr: "اتنين", wEn: "Mon" },
-  { d: 29, wAr: "تلات", wEn: "Tue" }, { d: 30, wAr: "أربع", wEn: "Wed" }, { d: 31, wAr: "خميس", wEn: "Thu" },
-  { d: 1, wAr: "جمعة", wEn: "Fri" },
-];
+const AR_W = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
+const EN_W = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const AR_M = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const EN_M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function buildDays() {
+  const out = [];
+  const base = new Date();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+    out.push({
+      d: d.getDate(), m: d.getMonth(), y: d.getFullYear(), iso: d.toISOString().slice(0, 10),
+      wAr: AR_W[d.getDay()], wEn: EN_W[d.getDay()], mAr: AR_M[d.getMonth()], mEn: EN_M[d.getMonth()],
+      today: i === 0,
+    });
+  }
+  return out;
+}
+const DAYS = buildDays();
 
 /* ---------- storage ---------- */
 const KEY = "sd_bookings_v1";
@@ -194,32 +207,52 @@ function route() {
   </div>`;
 }
 function when() {
+  const err = S.errors.time;
   return `<div class="screen">
     ${topbar(L("الموعد", "Date and time"), L("خطوة 4 من 5", "Step 4 of 5"), 4, 5)}
     <div class="body">
       <div class="grp" style="margin-top:4px">${L("اختار اليوم", "Choose a day")}</div>
-      <div class="days">${DAYS.map((d, i) => `<button class="day ${S.day === i ? "on" : ""}" onclick="S.day=${i};render()"><span>${L(d.wAr, d.wEn)}</span><b>${d.d}</b><span>${L("ديسمبر", "Dec")}</span></button>`).join("")}</div>
-      <div class="grp">${svg("sun")}${L("الصبح", "Morning")}</div>
-      <div class="slots">${SLOTS.slice(0, 3).map((t) => slot(t)).join("")}</div>
-      <div class="grp">${svg("sun")}${L("بعد الضهر", "Afternoon")}</div>
-      <div class="slots">${SLOTS.slice(3, 6).map((t) => slot(t)).join("")}</div>
-      <div class="grp">${svg("moon")}${L("بالليل", "Evening")}</div>
-      <div class="slots">${SLOTS.slice(6).map((t) => slot(t)).join("")}</div>
-      <div class="note-card" style="margin-top:16px">
+      <div class="days">${DAYS.map((d, i) => `<button class="day ${S.day === i ? "on" : ""}" onclick="S.day=${i};render()"><span>${L(d.wAr, d.wEn)}</span><b>${d.d}</b><span>${L(d.mAr, d.mEn)}</span></button>`).join("")}</div>
+
+      <div class="grp">${svg("clock")}${L("اكتب الوقت", "Enter the time")}</div>
+      <div class="field ${err ? "err" : ""}" style="height:60px">
+        <input id="time" type="text" inputmode="numeric" autocomplete="off" placeholder="16:10" maxlength="5" value="${esc(S.time)}" oninput="formatTime(this)" style="font-size:19px;font-weight:700;letter-spacing:1px;text-align:center">
+      </div>
+      ${err ? `<div class="hint">${svg("alert")}${L("اختار وقت بعد الوقت الحالي", "Pick a time later than now")}</div>` : ""}
+      <div class="meta" style="margin-top:8px">${L("24 ساعة — أي دقيقة، زي 16:10 أو 16:15 أو 16:30", "24-hour clock — any minute, e.g. 16:10, 16:15, 16:30")}</div>
+
+      <div class="note-card" style="margin-top:18px">
         <div style="color:var(--wa-dark)">${waIcon()}</div>
         <div><div class="t">${L("السعر بيوصلك على واتساب", "Your price comes on WhatsApp")}</div>
         <p>${L("بعد ما تبعت الطلب، بنحدد السعر حسب المسار والموعد والعربية ونبعته لك.", "After you send the request we price it by route, time and car, and send it to you.")}</p></div>
       </div>
     </div>
     <div class="footer">
-      <button class="btn gold" ${S.time ? "" : "disabled"} onclick="go('details')">${L("التالي", "Continue")} ${svg("fwd")}</button>
+      <button class="btn gold" onclick="validateTime()">${L("التالي", "Continue")} ${svg("fwd")}</button>
       ${social()}
     </div>
   </div>`;
 }
-function slot(t) {
-  return `<button class="slot ${S.time === t ? "on" : ""}" onclick="S.time='${t}';render()">${t}</button>`;
+function formatTime(el) {
+  let v = String(el.value || "").replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[^0-9:]/g, "");
+  if (v.indexOf(":") === -1 && v.length >= 3) v = v.slice(0, 2) + ":" + v.slice(2);
+  if (v.length > 5) v = v.slice(0, 5);
+  el.value = v;
+  S.time = v;
 }
+function validateTime() {
+  S.errors = {};
+  const t = (S.time || "").trim();
+  if (!/^\d{2}:\d{2}$/.test(t)) { S.errors = { time: 1 }; render(); return; }
+  if (DAYS[S.day] && DAYS[S.day].today) {
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const [h, m] = t.split(":").map(Number);
+    if (h * 60 + m <= nowMin) { S.errors = { time: 1 }; render(); return; }
+  }
+  go("details");
+}
+
 function details() {
   const e = S.errors;
   return `<div class="screen">
@@ -230,7 +263,7 @@ function details() {
       <div class="field ${e.name ? "err" : ""}">${svg("users")}<input id="name" placeholder="${L("اكتب اسمك", "Type your name")}" value="${esc(S.name)}" oninput="S.name=this.value"></div>
       ${e.name ? `<div class="hint">${svg("alert")}${L("اكتب الاسم بالكامل زي البطاقة", "Enter your full name as on your ID")}</div>` : ""}
       <label class="lb">${L("رقم الموبايل", "Mobile number")}</label>
-      <div class="field ${e.phone ? "err" : ""}" dir="ltr"><b style="color:var(--navy);font-size:14px">+20</b><input id="phone" inputmode="numeric" placeholder="101 234 5678" value="${esc(S.phone)}" oninput="S.phone=this.value" style="text-align:start"></div>
+      <div class="field ${e.phone ? "err" : ""}" dir="ltr"><b style="color:var(--navy);font-size:14px">+20</b><input id="phone" inputmode="numeric" placeholder="101 234 5678" value="${esc(S.phone)}" oninput="S.phone=this.value" style="text-align:start;font-size:16px"></div>
       ${e.phone ? `<div class="hint">${svg("alert")}${L("رقم الموبايل لازم يبقى 11 رقم", "A mobile number has 11 digits")}</div>` : ""}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <div><label class="lb">${L("عدد الركاب", "Passengers")}</label>
@@ -425,15 +458,23 @@ function go(where) {
 function validate() {
   const e = {};
   if (S.name.trim().length < 3) e.name = 1;
-  const digits = S.phone.replace(/\D/g, "");
-  if (digits.length !== 11 || !digits.startsWith("01")) e.phone = 1;
+  const digits = normPhone(S.phone);
+  if (!(digits.length === 11 && digits.startsWith("01")) && !(digits.length === 10 && digits.startsWith("1"))) e.phone = 1;
+  if (!S.time) e.time = 1;
   S.errors = e;
   if (Object.keys(e).length) { e.top = 1; render(); return; }
+  S.phone = digits.length === 10 ? "0" + digits : digits;
   S.screen = "review"; window.scrollTo(0, 0); render();
+}
+function normPhone(v) {
+  const map = { "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9" };
+  let d = String(v || "").replace(/[٠-٩]/g, (c) => map[c]).replace(/\D/g, "");
+  if (d.startsWith("20") && d.length > 11) d = d.slice(2);
+  return d;
 }
 function carLabel() { const c = CARS.find((x) => x.id === S.car); return L(c.ar, c.en); }
 function serviceLabel() { const s = SERVICES.find((x) => x.id === S.service); return L(s.ar, s.en); }
-function dateLabel() { const d = DAYS[S.day]; return L(d.wAr + " " + d.d + " ديسمبر", d.wEn + " " + d.d + " Dec"); }
+function dateLabel() { const d = DAYS[S.day]; return L(d.wAr + " " + d.d + " " + d.mAr, d.wEn + " " + d.d + " " + d.mEn); }
 function orderMessage() {
   return [
     "م/" + S.name.trim(),
