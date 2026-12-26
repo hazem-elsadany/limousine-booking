@@ -104,9 +104,9 @@ function bookingStatus(b) {
 /* ---------- shared chrome ---------- */
 function social() {
   return `<div class="social">
-    <a href="${LINKS.facebook}" target="_blank" rel="noopener" aria-label="Facebook">${fbIcon()}</a>
-    <a href="${LINKS.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${igIcon()}</a>
-    <a href="${LINKS.whatsapp}" target="_blank" rel="noopener" aria-label="WhatsApp">${waIcon()}</a>
+    <a href="${LINKS.facebook}" target="_blank" rel="noopener noreferrer" aria-label="${L("السعدني جروب على فيسبوك", "El Saadany Group on Facebook")}" title="${L("فيسبوك", "Facebook")}">${fbIcon()}</a>
+    <a href="${LINKS.instagram}" target="_blank" rel="noopener noreferrer" aria-label="${L("السعدني جروب على إنستجرام", "El Saadany Group on Instagram")}" title="${L("إنستجرام", "Instagram")}">${igIcon()}</a>
+    <a href="${LINKS.whatsapp}" target="_blank" rel="noopener noreferrer" aria-label="${L("تواصل واتساب", "Chat on WhatsApp")}" title="WhatsApp">${waIcon()}</a>
   </div>
   <div class="socialnote">${L("السعدني جروب · خدمات الليموزين", "El Saadany Group · Limousine services")}</div>`;
 }
@@ -122,13 +122,12 @@ function topbar(title, sub, step, total) {
 /* ---------- screens ---------- */
 function welcome() {
   return `<div class="welcome">
-    <img class="road" src="img/road.png" alt="">
     <div class="glow"></div>
     <div class="langsw">
       <button class="${S.lang === "ar" ? "on" : ""}" onclick="setLang('ar')">العربية</button>
       <button class="${S.lang === "en" ? "on" : ""}" onclick="setLang('en')">English</button>
     </div>
-    <div class="logocard"><img src="img/logo.png" alt="السعدني جروب — خدمات الليموزين"></div>
+    <img class="logohero" src="img/logo-onblue.png" alt="السعدني جروب — خدمات الليموزين">
     <h1>${L("احجز عربيتك", "Book your car")}<br>${L("في دقيقة", "in a minute")}</h1>
     <p class="lead">${L("ليموزين مطارات، سفر بين المحافظات، وتشغيل يومي بالسائق. خدمة 24 ساعة.", "Airport transfers, intercity travel and daily chauffeur service. Available 24/7.")}</p>
     <div class="pop">
