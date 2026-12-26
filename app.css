@@ -84,7 +84,7 @@ label.lb{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:
 .langsw{display:inline-flex;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:99px;padding:4px;font-size:12.5px;font-weight:700;align-self:flex-start;margin-top:12px;position:relative}
 .langsw button{border:0;background:transparent;color:rgba(255,255,255,.65);font:inherit;padding:6px 14px;border-radius:99px;cursor:pointer}
 .langsw button.on{background:#fff;color:var(--navy-900)}
-.logohero{width:232px;display:block;margin-top:22px;position:relative;filter:drop-shadow(0 14px 34px rgba(0,0,0,.35))}
+.logohero{width:232px;display:block;margin:22px auto 0;position:relative;filter:drop-shadow(0 14px 34px rgba(0,0,0,.35))}
 .welcome h1{font-size:32px;font-weight:900;line-height:1.24;margin:26px 0 0}
 .welcome .lead{color:rgba(255,255,255,.7);font-size:14.5px;margin-top:14px;max-width:320px}
 .pop{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin-top:30px;position:relative}
@@ -144,3 +144,26 @@ label.lb{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:
 .trust{font-size:10.5px;gap:4px}
 .trust div{gap:5px;white-space:nowrap}
 .trust svg{width:13px;height:13px}
+
+/* calendar */
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.calnav{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.calnav:disabled{opacity:.28}
+.caltitle{font-size:16px;font-weight:800;color:var(--navy)}
+.caldow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:6px}
+.caldow span{text-align:center;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:-.2px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calcell{aspect-ratio:1/1;border:1px solid #eaf0f8;border-radius:12px;background:#f7fafe;color:var(--navy);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.calcell.empty{background:transparent;border:0}
+.calcell.today{border-color:var(--gold)}
+.calcell.off{color:#c2cad6;background:#f4f7fb}
+.calcell.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.picked{display:flex;align-items:center;gap:6px;justify-content:center;margin:12px 0 2px;color:var(--navy);font-size:12.5px}
+.picked svg{width:14px;height:14px;color:var(--gold-deep)}
+.timepick{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 10px}
+.timepick.err{border-color:#e6a9ad;background:#fdf3f3}
+.tsel{font-size:20px;font-weight:800;color:var(--navy);border:0;background:#f2f6fc;border-radius:11px;padding:10px 8px;text-align:center;min-width:64px;-webkit-appearance:none;appearance:none}
+.tsep{font-size:20px;font-weight:800;color:var(--navy)}
+.ampm{display:flex;gap:5px;margin-inline-start:auto}
+.ampm button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 13px;font-size:13px;font-weight:800;color:var(--navy);touch-action:manipulation}
+.ampm button.on{background:var(--gold);border-color:var(--gold);color:#3b2a05}

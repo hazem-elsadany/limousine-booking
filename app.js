@@ -50,9 +50,12 @@ const PLACES = [
 ];
 const SLOTS = ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"];
 
+const _now0 = new Date();
 const S = {
   lang: "ar", screen: "welcome", service: "", car: "vip",
-  from: "", to: "", day: 0, time: "", name: "", phone: "", pax: 2, bags: 2, flight: "", notes: "",
+  from: "", to: "", date: isoOf(_now0), calY: _now0.getFullYear(), calM: _now0.getMonth(),
+  h12: 8, min: 0, ampm: "AM", time: "",
+  name: "", phone: "", pax: 2, bags: 2, flight: "", notes: "",
   errors: {}, focus: null, booking: null, lookup: "", mode: "id", results: null, found: null,
 };
 
@@ -63,9 +66,15 @@ const fbIcon = (c) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="cur
 const igIcon = (c) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" class="${c || ""}"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.1" fill="currentColor" stroke="none"/></svg>`;
 
 const AR_W = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
+const AR_WS = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+const EN_WS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const EN_W = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const AR_M = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 const EN_M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function pad2(n) { return String(n).padStart(2, "0"); }
+function isoOf(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function dateOf(iso) { const p = String(iso).split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function todayISO() { return isoOf(new Date()); }
 function buildDays() {
   const out = [];
   const base = new Date();
@@ -208,18 +217,52 @@ function route() {
 }
 function when() {
   const err = S.errors.time;
+  const now = new Date();
+  const y = S.calY, m = S.calM;
+  const firstDow = new Date(y, m, 1).getDay();
+  const dim = new Date(y, m + 1, 0).getDate();
+  const todayIso = todayISO();
+  const atCurrentMonth = y === now.getFullYear() && m === now.getMonth();
+  const lastAllowed = new Date(now.getFullYear(), now.getMonth() + 24, 1);
+  const atLastMonth = y === lastAllowed.getFullYear() && m === lastAllowed.getMonth();
+  const cells = [];
+  for (let i = 0; i < firstDow; i++) cells.push(0);
+  for (let d = 1; d <= dim; d++) cells.push(d);
+  const grid = cells.map((d) => {
+    if (!d) return `<span class="calcell empty"></span>`;
+    const iso = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+    const past = iso < todayIso;
+    const on = S.date === iso;
+    return `<button class="calcell${on ? " on" : ""}${past ? " off" : ""}${iso === todayIso ? " today" : ""}"${past ? " disabled" : ""} onclick="pickDate('${iso}')">${d}</button>`;
+  }).join("");
+  const hours = Array.from({ length: 12 }, (_, i) => i + 1)
+    .map((h) => `<option value="${h}"${S.h12 === h ? " selected" : ""}>${h}</option>`).join("");
+  const mins = Array.from({ length: 60 }, (_, i) => i)
+    .map((mm) => `<option value="${mm}"${S.min === mm ? " selected" : ""}>${pad2(mm)}</option>`).join("");
   return `<div class="screen">
     ${topbar(L("الموعد", "Date and time"), L("خطوة 4 من 5", "Step 4 of 5"), 4, 5)}
     <div class="body">
-      <div class="grp" style="margin-top:4px">${L("اختار اليوم", "Choose a day")}</div>
-      <div class="days">${DAYS.map((d, i) => `<button class="day ${S.day === i ? "on" : ""}" onclick="S.day=${i};render()"><span>${L(d.wAr, d.wEn)}</span><b>${d.d}</b><span>${L(d.mAr, d.mEn)}</span></button>`).join("")}</div>
+      <div class="calhead">
+        <button class="calnav" onclick="shiftMonth(-1)"${atCurrentMonth ? " disabled" : ""} aria-label="${L("الشهر السابق", "Previous month")}">${svg("back")}</button>
+        <div class="caltitle">${L(AR_M[m], EN_M[m])} ${y}</div>
+        <button class="calnav" onclick="shiftMonth(1)"${atLastMonth ? " disabled" : ""} aria-label="${L("الشهر الجاي", "Next month")}">${svg("fwd")}</button>
+      </div>
+      <div class="caldow">${(S.lang === "ar" ? AR_WS : EN_WS).map((w) => `<span>${w}</span>`).join("")}</div>
+      <div class="calgrid">${grid}</div>
+      <div class="picked">${svg("check")}<b>${dateLabel()}</b></div>
 
-      <div class="grp">${svg("clock")}${L("اكتب الوقت", "Enter the time")}</div>
-      <div class="field ${err ? "err" : ""}" style="height:60px">
-        <input id="time" type="text" inputmode="numeric" autocomplete="off" placeholder="16:10" maxlength="5" value="${esc(S.time)}" oninput="formatTime(this)" style="font-size:19px;font-weight:700;letter-spacing:1px;text-align:center">
+      <div class="grp">${svg("clock")}${L("الوقت", "Time")}</div>
+      <div class="timepick${err ? " err" : ""}">
+        <select class="tsel" aria-label="${L("الساعة", "Hour")}" onchange="setHour(this.value)">${hours}</select>
+        <span class="tsep">:</span>
+        <select class="tsel" aria-label="${L("الدقايق", "Minutes")}" onchange="setMin(this.value)">${mins}</select>
+        <div class="ampm">
+          <button class="${S.ampm === "AM" ? "on" : ""}" onclick="setAmpm('AM')">${L("ص", "AM")}</button>
+          <button class="${S.ampm === "PM" ? "on" : ""}" onclick="setAmpm('PM')">${L("م", "PM")}</button>
+        </div>
       </div>
       ${err ? `<div class="hint">${svg("alert")}${L("اختار وقت بعد الوقت الحالي", "Pick a time later than now")}</div>` : ""}
-      <div class="meta" style="margin-top:8px">${L("24 ساعة — أي دقيقة، زي 16:10 أو 16:15 أو 16:30", "24-hour clock — any minute, e.g. 16:10, 16:15, 16:30")}</div>
+      <div class="meta" style="margin-top:8px">${L("12 ساعة — اختار الساعة والدقايق صباحًا أو مساءً", "12-hour clock — pick the hour, the minutes and AM or PM")}</div>
 
       <div class="note-card" style="margin-top:18px">
         <div style="color:var(--wa-dark)">${waIcon()}</div>
@@ -233,23 +276,32 @@ function when() {
     </div>
   </div>`;
 }
-function formatTime(el) {
-  let v = String(el.value || "").replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[^0-9:]/g, "");
-  if (v.indexOf(":") === -1 && v.length >= 3) v = v.slice(0, 2) + ":" + v.slice(2);
-  if (v.length > 5) v = v.slice(0, 5);
-  el.value = v;
-  S.time = v;
+function shiftMonth(d) {
+  const dt = new Date(S.calY, S.calM + d, 1);
+  S.calY = dt.getFullYear(); S.calM = dt.getMonth();
+  render();
+}
+function pickDate(iso) { S.date = iso; S.errors = {}; render(); }
+function setHour(v) { S.h12 = Number(v) || 12; }
+function setMin(v) { S.min = Number(v) || 0; }
+function setAmpm(v) { S.ampm = v; render(); }
+function time24() {
+  let h = S.h12 % 12;
+  if (S.ampm === "PM") h += 12;
+  return pad2(h) + ":" + pad2(S.min);
+}
+function time12() {
+  return S.h12 + ":" + pad2(S.min) + " " + (S.ampm === "AM" ? L("ص", "AM") : L("م", "PM"));
 }
 function validateTime() {
   S.errors = {};
-  const t = (S.time || "").trim();
-  if (!/^\d{2}:\d{2}$/.test(t)) { S.errors = { time: 1 }; render(); return; }
-  if (DAYS[S.day] && DAYS[S.day].today) {
+  const iso = S.date || todayISO();
+  if (iso === todayISO()) {
     const now = new Date();
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-    const [h, m] = t.split(":").map(Number);
-    if (h * 60 + m <= nowMin) { S.errors = { time: 1 }; render(); return; }
+    const [h, mm] = time24().split(":").map(Number);
+    if (h * 60 + mm <= now.getHours() * 60 + now.getMinutes()) { S.errors = { time: 1 }; render(); return; }
   }
+  S.time = time24();
   go("details");
 }
 
@@ -292,7 +344,7 @@ function review() {
         <div class="kv" style="border-bottom:1px solid var(--line)"><span>${L("الخدمة", "Service")}</span><b>${L(sv.ar, sv.en)}</b></div>
         <div class="kv"><span>${L("العربية", "Car")}</span><b>${L(c.ar, c.en)}</b></div>
         <div class="kv"><span>${L("المسار", "Route")}</span><b>${esc(S.from)} ← ${esc(S.to)}</b></div>
-        <div class="kv"><span>${L("الموعد", "Date")}</span><b>${L(DAYS[S.day].wAr, DAYS[S.day].wEn)} ${DAYS[S.day].d} ${L("ديسمبر", "Dec")} · ${S.time}</b></div>
+        <div class="kv"><span>${L("الموعد", "Date")}</span><b>${dateLabel()} · ${time12()}</b></div>
         <div class="kv"><span>${L("الركاب", "Passengers")}</span><b>${S.pax} ${L("راكب", "pax")} · ${S.bags} ${L("شنطة", "bags")}</b></div>
       </div>
       <div class="note-card">
@@ -469,7 +521,7 @@ function validate() {
   if (S.name.trim().length < 3) e.name = 1;
   const digits = normPhone(S.phone);
   if (!(digits.length === 11 && digits.startsWith("01")) && !(digits.length === 10 && digits.startsWith("1"))) e.phone = 1;
-  if (!S.time) e.time = 1;
+  if (!S.date) e.time = 1;
   S.errors = e;
   if (Object.keys(e).length) { e.top = 1; render(); return; }
   S.phone = digits.length === 10 ? "0" + digits : digits;
@@ -483,13 +535,13 @@ function normPhone(v) {
 }
 function carLabel() { const c = CARS.find((x) => x.id === S.car); return L(c.ar, c.en); }
 function serviceLabel() { const s = SERVICES.find((x) => x.id === S.service); return L(s.ar, s.en); }
-function dateLabel() { const d = DAYS[S.day]; return L(d.wAr + " " + d.d + " " + d.mAr, d.wEn + " " + d.d + " " + d.mEn); }
+function dateLabel() { const d = dateOf(S.date || todayISO()); return L(AR_W[d.getDay()] + " " + d.getDate() + " " + AR_M[d.getMonth()], EN_W[d.getDay()] + " " + d.getDate() + " " + EN_M[d.getMonth()]); }
 function orderMessage() {
   return [
     "م/" + S.name.trim(),
     S.phone.trim(),
     S.from.trim() + " الي " + S.to.trim(),
-    dateLabel() + " الساعة " + S.time,
+    dateLabel() + " الساعة " + time12(),
     carLabel(),
     "الخدمة: " + serviceLabel(),
     "عدد الركاب: " + S.pax + " · الشنط: " + S.bags + (S.flight ? " · طيارة " + S.flight : ""),
@@ -516,7 +568,9 @@ function openWa(id) {
   window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(text), "_blank");
 }
 function restart() {
-  S.service = ""; S.car = "vip"; S.from = ""; S.to = ""; S.time = ""; S.day = 0;
+  S.service = ""; S.car = "vip"; S.from = ""; S.to = ""; S.time = "";
+  S.date = todayISO(); S.calY = new Date().getFullYear(); S.calM = new Date().getMonth();
+  S.h12 = 8; S.min = 0; S.ampm = "AM";
   S.name = ""; S.phone = ""; S.pax = 2; S.bags = 2; S.flight = ""; S.notes = ""; S.errors = {};
   S.screen = "service"; window.scrollTo(0, 0); render();
 }
@@ -549,14 +603,14 @@ function render() {
 const qs = new URLSearchParams(location.search);
 if (qs.get("demo") === "1") {
   S.service = "airport"; S.car = "vip"; S.from = "مطار القاهرة (T3)"; S.to = "مدينة نصر";
-  S.time = "08:00"; S.name = "أحمد سيد"; S.phone = "01012345678";
+  S.h12 = 8; S.min = 0; S.ampm = "AM"; S.time = "08:00"; S.name = "أحمد سيد"; S.phone = "01012345678";
 }
 if (qs.get("err") === "1") { S.errors = { name: 1, phone: 1, top: 1 }; }
 if (qs.get("lang") === "en") S.lang = "en";
 if (qs.get("s")) {
   S.screen = qs.get("s");
   if (S.screen === "done") {
-    S.booking = { id: "SD-24817", ts: Date.now(), name: S.name, phone: S.phone, from: S.from, to: S.to, time: S.time, dateLabel: dateLabel(), carLabel: carLabel(), serviceLabel: serviceLabel(), pax: S.pax, bags: S.bags };
+    S.booking = { id: "SD-24817", ts: Date.now(), name: S.name, phone: S.phone, from: S.from, to: S.to, time: time12(), dateLabel: dateLabel(), carLabel: carLabel(), serviceLabel: serviceLabel(), pax: S.pax, bags: S.bags };
   }
 }
 setLang(S.lang);
