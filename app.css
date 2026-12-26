@@ -124,6 +124,7 @@ label.lb{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:
 
 /* --- social footer --- */
 .placehint{font-size:11px;color:var(--muted);margin:8px 2px 0}
+.glow,.road{pointer-events:none}
 .social{display:flex;justify-content:center;gap:14px;margin-top:20px}
 .social a{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .social a svg{width:20px;height:20px;pointer-events:none}
