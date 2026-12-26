@@ -57,10 +57,10 @@ const S = {
 };
 
 const L = (a, b) => (S.lang === "ar" ? a : b);
-const svg = (n, c) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="${c || ""}">${IC[n] || IC.check}</svg>`;
-const waIcon = (c) => `<svg viewBox="0 0 24 24" fill="currentColor" class="${c || ""}"><path d="M12.04 2.2c-5.42 0-9.82 4.4-9.82 9.82 0 1.73.45 3.42 1.31 4.9L2.2 21.8l5-1.31a9.78 9.78 0 004.84 1.27c5.42 0 9.82-4.4 9.82-9.82S17.46 2.2 12.04 2.2zm0 17.9c-1.5 0-2.98-.4-4.26-1.16l-.3-.18-3.03.79.8-2.95-.2-.31a8.1 8.1 0 01-1.24-4.32 8.13 8.13 0 018.13-8.12c4.48 0 8.12 3.64 8.12 8.12s-3.64 8.13-8.12 8.13z"/></svg>`;
-const fbIcon = (c) => `<svg viewBox="0 0 24 24" fill="currentColor" class="${c || ""}"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h3l1-3h-4v-2c0-.6.4-1 1-1z"/></svg>`;
-const igIcon = (c) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="${c || ""}"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.1" fill="currentColor" stroke="none"/></svg>`;
+const svg = (n, c) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="${c || ""}">${IC[n] || IC.check}</svg>`;
+const waIcon = (c) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" class="${c || ""}"><path d="M12.04 2.2c-5.42 0-9.82 4.4-9.82 9.82 0 1.73.45 3.42 1.31 4.9L2.2 21.8l5-1.31a9.78 9.78 0 004.84 1.27c5.42 0 9.82-4.4 9.82-9.82S17.46 2.2 12.04 2.2zm0 17.9c-1.5 0-2.98-.4-4.26-1.16l-.3-.18-3.03.79.8-2.95-.2-.31a8.1 8.1 0 01-1.24-4.32 8.13 8.13 0 018.13-8.12c4.48 0 8.12 3.64 8.12 8.12s-3.64 8.13-8.12 8.13z"/></svg>`;
+const fbIcon = (c) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" class="${c || ""}"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h3l1-3h-4v-2c0-.6.4-1 1-1z"/></svg>`;
+const igIcon = (c) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" class="${c || ""}"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.1" fill="currentColor" stroke="none"/></svg>`;
 
 const DAYS = [
   { d: 26, wAr: "سبت", wEn: "Sat" }, { d: 27, wAr: "حد", wEn: "Sun" }, { d: 28, wAr: "اتنين", wEn: "Mon" },
@@ -501,6 +501,7 @@ if (qs.get("demo") === "1") {
   S.service = "airport"; S.car = "vip"; S.from = "مطار القاهرة (T3)"; S.to = "مدينة نصر";
   S.time = "08:00"; S.name = "أحمد سيد"; S.phone = "01012345678";
 }
+if (qs.get("err") === "1") { S.errors = { name: 1, phone: 1, top: 1 }; }
 if (qs.get("lang") === "en") S.lang = "en";
 if (qs.get("s")) {
   S.screen = qs.get("s");

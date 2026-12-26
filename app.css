@@ -9,6 +9,7 @@
   --ink:#1b242f;--muted:#5c6875;--line:#e4e8ef;--surface:#f5f7fa;--wa:#25d366;--wa-dark:#128c7e;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+svg{width:20px;height:20px;flex:0 0 auto;display:inline-block;vertical-align:middle;max-width:100%}
 html,body{margin:0;padding:0;background:#dfe4ec}
 body{font-family:Tajawal,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 body[dir=ltr]{font-family:Inter,system-ui,sans-serif}
