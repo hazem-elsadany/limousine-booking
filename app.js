@@ -267,6 +267,14 @@ function review() {
         <div><div class="t">${L("السعر بيوصلك على واتساب", "Your price comes on WhatsApp")}</div>
         <p>${L("مفيش سعر ثابت على الأبليكيشن. بنحدد السعر حسب المسار والموعد والعربية، ونبعته لك على واتساب بعد الطلب.", "No fixed price in the app. We price the trip by route, time and car, and send it to you on WhatsApp.")}</p></div>
       </div>
+      <div class="card" style="margin-top:12px">
+        <div class="kv"><span>${L("الاسم", "Name")}</span><b>${esc(S.name)}</b></div>
+        <div class="kv"><span>${L("الموبايل", "Mobile")}</span><b dir="ltr">+20 ${esc(S.phone.replace(/^0/, ""))}</b></div>
+      </div>
+      <div class="card" style="margin-top:12px;padding:14px;display:flex;align-items:center;gap:10px">
+        <div style="color:var(--wa-dark)">${waIcon()}</div>
+        <p style="margin:0;font-size:11.5px;line-height:1.6;color:var(--muted)">${L("هنبعت التأكيد على نفس رقم واتساب ده — تأكد إنه شغال.", "We will confirm on this same WhatsApp number — make sure it is active.")}</p>
+      </div>
     </div>
     <div class="footer">
       <button class="btn wa" onclick="send()">${waIcon()}${L("أرسل الحجز على واتساب", "Send booking on WhatsApp")}</button>
