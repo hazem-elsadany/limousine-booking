@@ -136,7 +136,7 @@ function welcome() {
       <button class="${S.lang === "ar" ? "on" : ""}" onclick="setLang('ar')">العربية</button>
       <button class="${S.lang === "en" ? "on" : ""}" onclick="setLang('en')">English</button>
     </div>
-    <img class="logohero" src="img/logo-onblue.png" alt="السعدني جروب — خدمات الليموزين">
+    <img class="logohero" src="img/logo-onblue.png" alt="ليموزين السعدني">
     <h1>${L("احجز عربيتك", "Book your car")}<br>${L("في دقيقة", "in a minute")}</h1>
     <p class="lead">${L("ليموزين مطارات، سفر بين المحافظات، وتشغيل يومي بالسائق. خدمة 24 ساعة.", "Airport transfers, intercity travel and daily chauffeur service. Available 24/7.")}</p>
     <div class="pop">
