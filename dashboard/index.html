@@ -86,6 +86,23 @@ footer a{color:var(--navy-500);text-decoration:none;border-bottom:1px dotted #b9
 footer a:hover{color:var(--navy)}
 .foot-note{max-width:640px}
 
+
+/* ---------- lock ---------- */
+.lock{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,var(--navy-950) 0%,var(--navy) 55%,#0b3a86 100%);display:flex;align-items:center;justify-content:center;padding:22px}
+.lock[hidden]{display:none}
+.lockbox{background:#fff;border-radius:22px;padding:34px 30px 28px;width:100%;max-width:420px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);text-align:center}
+.lockbox img{width:76px;height:76px;padding:10px;background:var(--gold-pale);border-radius:18px;object-fit:contain;margin:0 auto 14px;display:block}
+.lockbox h2{margin:0;font-size:22px;font-weight:900;color:var(--navy)}
+.lockbox p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.7}
+.lockbox form{display:flex;gap:8px;margin-top:20px}
+.lockbox input{flex:1;min-width:0;font-family:inherit;font-size:15px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);direction:ltr;text-align:left}
+.lockbox input:focus{outline:2px solid rgba(218,169,67,.55);outline-offset:1px;border-color:var(--gold)}
+.lockbox button{font-family:inherit;font-size:14.5px;font-weight:700;padding:12px 20px;border-radius:12px;border:0;background:var(--navy);color:#fff;cursor:pointer}
+.lockbox button:hover{background:#0b3a86}
+.lockbox button[disabled]{opacity:.6;cursor:default}
+.lockerr{margin:14px 0 0;font-size:13px;color:#a52424;font-weight:700;min-height:19px}
+.lockhint{margin:16px 0 0;font-size:11.5px;color:#8a94a3}
+
 /* ---------- loading ---------- */
 body.loading .big,body.loading .tile .num,body.loading .split span{color:#c3ccdb}
 
@@ -119,7 +136,21 @@ body.loading .big,body.loading .tile .num,body.loading .split span{color:#c3ccdb
   </div>
 </header>
 
-<main class="wrap">
+<div class="lock" id="lock" hidden>
+  <div class="lockbox">
+    <img src="../img/logo-transparent.png" alt="ليموزين السعدني">
+    <h2>أرقام التطبيق</h2>
+    <p>الصفحة دي فيها أرقام شغل الشركة.<br>اكتب الكلمة السرية عشان تفتحها.</p>
+    <form id="lockForm" autocomplete="on">
+      <input id="pass" type="password" dir="ltr" placeholder="الكلمة السرية" autocomplete="current-password" aria-label="الكلمة السرية">
+      <button type="submit" id="lockBtn">دخول</button>
+    </form>
+    <p class="lockerr" id="lockErr"></p>
+    <p class="lockhint">الكلمة بتتحفظ على الجهاز ده، فمش هتتسأل تاني.</p>
+  </div>
+</div>
+
+<main class="wrap" id="main" hidden>
   <div class="alert" id="alert"></div>
 
   <section class="grid">
@@ -182,7 +213,8 @@ body.loading .big,body.loading .tile .num,body.loading .split span{color:#c3ccdb
     </div>
     <div>
       <a href="../" target="_blank" rel="noopener">افتح التطبيق ↗</a><br>
-      <a href="https://docs.google.com/spreadsheets/d/1fHEoYQjYNUPEo9oMQCcn5JYnvXkIwIwZp1pdKg8CK0s/edit" target="_blank" rel="noopener">الشيت الخام ↗</a>
+      <a href="https://docs.google.com/spreadsheets/d/1fHEoYQjYNUPEo9oMQCcn5JYnvXkIwIwZp1pdKg8CK0s/edit" target="_blank" rel="noopener">الشيت الخام ↗</a><br>
+      <a href="#" id="signout">خروج / تغيير الكلمة</a>
     </div>
   </footer>
 </main>
@@ -191,8 +223,11 @@ body.loading .big,body.loading .tile .num,body.loading .split span{color:#c3ccdb
 (function () {
   var ENDPOINT = "https://script.google.com/macros/s/AKfycbwEPoU05B0vTia3Vc_eJcxFvcASuxLXQwoY0mzYeMiYOJPh4QA3g6GA26fKLc8Q4Rah/exec";
   var TZ = "Africa/Cairo";
+  var STORE = "sd_dash_key";
   var nf = new Intl.NumberFormat("en-US");
   var $ = function (id) { return document.getElementById(id); };
+  var KEY = "";
+  try { KEY = localStorage.getItem(STORE) || ""; } catch (e) { KEY = ""; }
 
   function fmt(n) { return nf.format(Number(n) || 0); }
   function clock(d) {
@@ -201,11 +236,7 @@ body.loading .big,body.loading .tile .num,body.loading .split span{color:#c3ccdb
         " · " + new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "2-digit", timeZone: TZ }).format(d);
     } catch (e) { return d.toLocaleString(); }
   }
-  function fail(msg) {
-    var a = $("alert");
-    a.textContent = msg;
-    a.className = "alert on";
-  }
+  function fail(msg) { var a = $("alert"); a.textContent = msg; a.className = "alert on"; }
   function clearFail() { $("alert").className = "alert"; }
 
   function render(s) {
@@ -263,14 +294,28 @@ body.loading .big,body.loading .tile .num,body.loading .split span{color:#c3ccdb
     });
   }
 
+  function showLock(msg) {
+    $("lock").hidden = false;
+    $("main").hidden = true;
+    document.body.classList.remove("loading");
+    $("lockErr").textContent = msg || "";
+    $("pass").value = "";
+    setTimeout(function () { try { $("pass").focus(); } catch (e) {} }, 80);
+  }
+  function hideLock() { $("lock").hidden = true; $("main").hidden = false; }
+
+  function statsUrl(k) {
+    return ENDPOINT + "?stats=1&k=" + encodeURIComponent(k) + "&t=" + Date.now();
+  }
+
   var busy = false;
   function load(manual) {
-    if (busy) return;
+    if (busy || !KEY) return;
     busy = true;
     var btn = $("refresh");
     btn.disabled = true;
     if (manual) btn.textContent = "بيحدّث…";
-    fetch(ENDPOINT + "?stats=1&t=" + Date.now(), { cache: "no-store" })
+    fetch(statsUrl(KEY), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (s) {
         if (!s || s.ok !== true) throw new Error((s && s.error) || "رد غير متوقع");
@@ -278,23 +323,57 @@ body.loading .big,body.loading .tile .num,body.loading .split span{color:#c3ccdb
         render(s);
       })
       .catch(function (e) {
-        fail("مش قادر أجيب الأرقام دلوقتي (" + e.message + "). الأرقام اللي تحت ممكن تكون قديمة — دوس تحديث.");
-        $("stamp").textContent = "تعذّر التحديث";
-        document.body.classList.remove("loading");
+        if (e.message === "auth") {
+          KEY = "";
+          try { localStorage.removeItem(STORE); } catch (x) {}
+          showLock("الكلمة السرية مش مظبوطة أو اتغيرت. اكتبها تاني.");
+        } else {
+          fail("مش قادر أجيب الأرقام دلوقتي (" + e.message + "). جرّب تدوس تحديث.");
+          $("stamp").textContent = "تعذّر التحديث";
+          document.body.classList.remove("loading");
+        }
       })
-      .then(function () {
-        busy = false;
-        btn.disabled = false;
-        btn.textContent = "تحديث";
-      });
+      .then(function () { busy = false; btn.disabled = false; btn.textContent = "تحديث"; });
   }
 
-  $("refresh").addEventListener("click", function () { load(true); });
-  load(false);
-  setInterval(function () { load(false); }, 60000);
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) load(false);
+  $("lockForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = $("pass").value.trim();
+    if (!v) return;
+    var btn = $("lockBtn");
+    btn.disabled = true;
+    btn.textContent = "بيتحقق…";
+    $("lockErr").textContent = "";
+    fetch(statsUrl(v), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (s) {
+        if (!s || s.ok !== true) throw new Error((s && s.error === "auth") ? "auth" : ((s && s.error) || "رد غير متوقع"));
+        KEY = v;
+        try { localStorage.setItem(STORE, v); } catch (e) {}
+        hideLock();
+        clearFail();
+        render(s);
+        $("pass").value = "";
+      })
+      .catch(function (e) {
+        $("lockErr").textContent = e.message === "auth"
+          ? "الكلمة غلط. جرّب تاني."
+          : "مش قادر أوصل للسيرفر دلوقتي (" + e.message + "). جرّب تاني.";
+      })
+      .then(function () { btn.disabled = false; btn.textContent = "دخول"; });
   });
+
+  $("refresh").addEventListener("click", function () { load(true); });
+  $("signout").addEventListener("click", function (ev) {
+    ev.preventDefault();
+    KEY = "";
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    showLock("");
+  });
+
+  if (KEY) { hideLock(); load(false); } else { showLock(""); }
+  setInterval(function () { load(false); }, 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(false); });
 })();
 </script>
 </body>
